@@ -271,6 +271,43 @@
   .empty{padding:22px 12px; text-align:center; color:var(--mute); font-size:13px; line-height:1.7;}
   .empty b{display:block; color:var(--navy); font-size:14px; margin-bottom:4px;}
 
+  /* ── 최다 오답 요약 ───────────────────── */
+  .wrongsum{padding:12px 13px 13px;}
+  .ws-head{display:flex; align-items:center; gap:8px;}
+  .ws-head h2.sec{margin:0; flex:1 1 auto; min-width:0; font-size:12.5px;}
+  .ws-toggle{flex:0 0 auto; padding:5px 9px; font-size:11px; border-radius:8px; letter-spacing:-.2px;}
+  .ws-body{margin-top:9px;}
+  .ws-body.hide{display:none;}
+  .ws-block + .ws-block{margin-top:10px;}
+  .ws-block .lbl{margin-bottom:6px; display:flex; align-items:baseline; flex-wrap:wrap; gap:4px;}
+  .ws-meta{font-weight:600; color:#93A2B4; font-size:10.5px; letter-spacing:0;}
+  .ws-chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .ws-chip{
+    display:inline-flex; align-items:center; gap:5px; max-width:100%;
+    background:#F2F6FB; border:1px solid #E1EAF4; border-radius:999px;
+    padding:5px 6px 5px 11px; font-size:12px; color:#41556B;
+  }
+  .ws-chip b{font-size:13px; font-weight:800; color:var(--navy); letter-spacing:-.2px; font-variant-numeric:tabular-nums;}
+  .ws-chip i{
+    font-style:normal; font-size:11px; font-weight:700; color:var(--blue);
+    background:#fff; border:1px solid #E4ECF5; border-radius:999px; padding:1px 7px; white-space:nowrap;
+  }
+  .ws-chip.top{background:var(--gold-soft); border-color:#EEDCB0;}
+  .ws-chip.top b{color:#5A4203;}
+  .ws-chip.top i{color:var(--gold); border-color:#EEDCB0;}
+  .ws-none{font-size:11.5px; line-height:1.55; color:var(--mute);}
+  .ws-copy{
+    width:100%; margin-top:11px; padding:11px 12px; cursor:pointer;
+    border:0; border-radius:11px; background:var(--navy); color:#fff;
+    font:inherit; font-size:13px; font-weight:800; letter-spacing:-.2px;
+  }
+  .ws-copy:active{background:var(--navy-2);}
+  .ws-copy:disabled{background:#BFCBDA; cursor:default;}
+  @media (min-width:680px){
+    .ws-copy{max-width:320px;}
+    .ws-chips{gap:7px;}
+  }
+
   /* ── timetable ────────────────────────── */
   table.tt{width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px;}
   table.tt th{
@@ -395,6 +432,24 @@
         <div class="daychips" id="dayChips"></div>
       </div>
 
+      <div class="card wrongsum" id="wrongSum">
+        <div class="ws-head">
+          <h2 class="sec" id="wrongTitle">오늘 · 이번 주 최다 오답</h2>
+          <button class="ghost ws-toggle" id="wrongToggle" type="button" aria-expanded="true" aria-controls="wrongBody">접기 ▴</button>
+        </div>
+        <div class="ws-body" id="wrongBody">
+          <div class="ws-block">
+            <span class="lbl" id="wsDayLabel">오늘 최다 오답 TOP 5</span>
+            <div class="ws-chips" id="wsDayChips"></div>
+          </div>
+          <div class="ws-block">
+            <span class="lbl" id="wsWeekLabel">이번 주 최다 오답 TOP 5</span>
+            <div class="ws-chips" id="wsWeekChips"></div>
+          </div>
+          <button class="ws-copy" id="copyWrong" type="button">오답 요약 복사하기</button>
+        </div>
+      </div>
+
       <div id="stuList"></div>
 
       <details class="card manage">
@@ -424,7 +479,7 @@
               </button>
             </div>
             <input type="file" id="backupFile" class="hiddenfile" accept=".json,application/json" tabindex="-1" aria-hidden="true">
-            <div class="backup-note" id="backupInfo">학생 명단과 모든 날짜의 출결·시험·순공·운동·메모가 함께 저장됩니다.</div>
+            <div class="backup-note" id="backupInfo">학생 명단과 모든 날짜의 출결·시험 점수·틀린 번호·순공·운동·메모가 함께 저장됩니다.</div>
           </div>
 
           <p class="note">기록은 이 브라우저(localStorage)에만 저장됩니다. 다른 기기로 옮길 때는 「백업 파일 저장」으로 받은 파일을 그 기기에서 「백업 불러오기」로 열면 그대로 복원됩니다.</p>
@@ -560,7 +615,7 @@
 
   function uid(){ return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  function blankRec(){ return { att:"", score:"", ex:"", study:"", note:"" }; }
+  function blankRec(){ return { att:"", score:"", wrong:"", ex:"", study:"", note:"" }; }
   function recOf(date, sid){
     var day = state.rec[date];
     return (day && day[sid]) ? day[sid] : null;
@@ -584,6 +639,7 @@
     "s-kim": {
       att:   ["출석","출석","출석","출석","출석","출석","지각"],
       score: [78,82,80,86,88,90,84],
+      wrong: ["12, 18","8, 24","14, 27","8, 19","5, 18","22, 31","11, 18"],
       ex:    ["개인운동","개인운동","체력반 수업","개인운동","체력반 수업","개인운동","미참여"],
       study: [9.5,10,9,10.5,11,8.5,6],
       note:  ["","영어 어휘 복습 권장","","1교시 집중도가 눈에 띄게 좋아졌습니다","","모의고사 오답 정리 완료",""]
@@ -591,6 +647,7 @@
     "s-lee": {
       att:   ["출석","출석","지각","출석","출석","출석","결석"],
       score: [56,62,66,70,74,76,""],
+      wrong: ["6, 12, 18, 31","3, 8, 18","12, 15, 22, 33","8, 18, 24","5, 11, 18","3, 12, 18",""],
       ex:    ["개인운동","체력반 수업","개인운동","개인운동","체력반 수업","개인운동","미참여"],
       study: [7,8,6.5,8.5,9,7.5,""],
       note:  ["","수학 기출 2회독 시작","지각(08:12) · 면접 스터디 때문에 늦음","","점수 상승 흐름 유지","주말 자습 태도 좋음","결석 · 사전 연락 받음"]
@@ -598,6 +655,7 @@
     "s-park": {
       att:   ["출석","출석","출석","지각","출석","출석","출석"],
       score: [42,48,45,52,55,58,61],
+      wrong: ["3, 12, 18, 22","6, 12, 15, 18","8, 18, 22","6, 12, 15","3, 8, 18","6, 12, 18","5, 15, 18"],
       ex:    ["미참여","개인운동","체력반 수업","개인운동","개인운동","체력반 수업","미참여"],
       study: [6,7,6.5,7,7.5,6,4.5],
       note:  ["","기출 1회독 시작","","지각(08:05)","","",""]
@@ -609,6 +667,7 @@
     "s-kim": {
       att:   ["출석","출석","지각","출석","출석","출석","출석"],
       score: [72,76,74,80,82,84,78],
+      wrong: ["15, 21","9, 15, 20","3, 15","21, 28","9, 15, 17","6, 21","15, 26"],
       ex:    ["개인운동","개인운동","체력반 수업","개인운동","체력반 수업","개인운동","미참여"],
       study: [8.5,9,8,9.5,10,8,5.5],
       note:  ["","","","","","",""]
@@ -616,6 +675,7 @@
     "s-lee": {
       att:   ["출석","지각","출석","출석","결석","출석","출석"],
       score: [50,55,60,62,"",68,64],
+      wrong: ["4, 9, 15, 21","4, 15, 21","9, 15, 20, 28","4, 15","","4, 9, 21","9, 15, 17"],
       ex:    ["개인운동","체력반 수업","개인운동","개인운동","","개인운동","미참여"],
       study: [6,7,6,7,"",7,5],
       note:  ["","","","","결석 · 사전 연락 받음","",""]
@@ -623,6 +683,7 @@
     "s-park": {
       att:   ["지각","출석","출석","출석","출석","지각","출석"],
       score: [35,40,38,44,46,50,52],
+      wrong: ["4, 9, 15, 21","4, 12, 15, 21","9, 15, 20","4, 15, 21","4, 9, 15","9, 12, 15","4, 15, 21"],
       ex:    ["미참여","개인운동","체력반 수업","개인운동","개인운동","체력반 수업","미참여"],
       study: [5,6,5.5,6,6.5,5,4],
       note:  ["","","","","","",""]
@@ -642,16 +703,16 @@
         var s = pack[sid];
         for (var i = 0; i < 7; i++){
           put(addDays(base, i), sid, {
-            att: s.att[i], score: s.score[i],
+            att: s.att[i], score: s.score[i], wrong: (s.wrong ? s.wrong[i] : ""),
             ex: s.ex[i], study: s.study[i], note: s.note[i]
           });
         }
       });
     });
     /* 이번 주 월요일 (오늘) — 데모에서 바로 이어지는 하루 */
-    put(THIS_WEEK, "s-kim",  { att:"출석", score:88, ex:"개인운동", study:10.5, note:"" });
-    put(THIS_WEEK, "s-lee",  { att:"출석", score:78, ex:"개인운동", study:8,    note:"" });
-    put(THIS_WEEK, "s-park", { att:"출석", score:63, ex:"개인운동", study:7,    note:"" });
+    put(THIS_WEEK, "s-kim",  { att:"출석", score:88, wrong:"12, 18", ex:"개인운동", study:10.5, note:"" });
+    put(THIS_WEEK, "s-lee",  { att:"출석", score:78, wrong:"6, 12, 18", ex:"개인운동", study:8,    note:"" });
+    put(THIS_WEEK, "s-park", { att:"출석", score:63, wrong:"3, 12, 15, 18", ex:"개인운동", study:7, note:"" });
     return rec;
   }
 
@@ -720,7 +781,7 @@
       var d = addDays(weekStart, i);
       var r = recOf(d, sid);
       if (!r) continue;
-      var hasAny = r.att || r.score !== "" || r.ex || r.study !== "" || r.note;
+      var hasAny = r.att || r.score !== "" || r.wrong || r.ex || r.study !== "" || r.note;
       if (!hasAny) continue;
       st.days++;
       if (r.att) st.att[r.att] = (st.att[r.att] || 0) + 1;
@@ -734,6 +795,180 @@
   }
 
   function n1(v){ return (Math.round(v * 10) / 10).toFixed(1); }
+
+  /* ── 오답 번호 집계 ───────────────────── */
+  function parseWrong(str){
+    if (str === null || typeof str === "undefined") return [];
+    var out = [], seen = {};
+    String(str).split(/[^0-9]+/).forEach(function(t){
+      if (!t) return;
+      var n = parseInt(t, 10);
+      if (!isFinite(n) || n < 1 || n > 99 || seen[n]) return;
+      seen[n] = 1;
+      out.push(n);
+    });
+    out.sort(function(a, b){ return a - b; });
+    return out.slice(0, 12);
+  }
+  function normWrong(str){ return parseWrong(str).join(", "); }
+
+  function weekDates(ws){
+    var out = [];
+    for (var i = 0; i < 7; i++) out.push(addDays(ws, i));
+    return out;
+  }
+
+  /* 기간 안의 문제 번호별 오답 인원(횟수)을 셈니다 */
+  function wrongStats(dates){
+    var cnt = {}, stu = {}, records = 0, entries = 0;
+    dates.forEach(function(d){
+      var day = state.rec[d];
+      if (!day) return;
+      state.students.forEach(function(s){
+        var r = day[s.id];
+        if (!r) return;
+        var nums = parseWrong(r.wrong);
+        if (!nums.length) return;
+        records++;
+        nums.forEach(function(n){
+          cnt[n] = (cnt[n] || 0) + 1;
+          entries++;
+          if (!stu[n]) stu[n] = {};
+          stu[n][s.id] = 1;
+        });
+      });
+    });
+    return { cnt: cnt, stu: stu, records: records, entries: entries };
+  }
+
+  function wrongTop(w, limit){
+    var keys = Object.keys(w.cnt);
+    keys.sort(function(a, b){
+      var d = w.cnt[b] - w.cnt[a];
+      return d !== 0 ? d : (Number(a) - Number(b));
+    });
+    return keys.slice(0, limit).map(function(k){
+      return { num: Number(k), count: w.cnt[k], students: Object.keys(w.stu[k] || {}).length };
+    });
+  }
+
+  function wrongChipsHtml(top, mode){
+    if (!top.length){
+      return '<span class="ws-none">' + (mode === "day"
+        ? "이 날은 입력된 틀린 번호가 없습니다. 학생 카드의 「틀린 번호」에 적으면 여기에 바로 모입니다."
+        : "이 주에는 입력된 틀린 번호가 없습니다.") + "</span>";
+    }
+    return top.map(function(x, i){
+      var cchip = (mode === "day")
+        ? (x.count + "명")
+        : (x.count + "회" + (x.students < x.count ? " · " + x.students + "명" : ""));
+      return '<span class="ws-chip' + (i === 0 ? " top" : "") + '"><b>' + x.num + '번</b><i>' + cchip + '</i></span>';
+    }).join("");
+  }
+
+  function dayName(d){ return mdShort(d) + "(" + DAY_KO[(parseISO(d).getDay() + 6) % 7] + ")"; }
+
+  function tagOfWeek(ws){
+    if (ws === THIS_WEEK) return "이번 주";
+    if (ws === addDays(THIS_WEEK, -7)) return "지난 주";
+    if (ws === addDays(THIS_WEEK, 7)) return "다음 주";
+    return "";
+  }
+
+  function renderWrong(){
+    if (!document.getElementById("wrongSum")) return;
+    var date = addDays(state.selWeek, state.selDay);
+    var ws = state.selWeek, we = addDays(ws, 6);
+    var isToday = (date === TODAY), isThisWeek = (ws === THIS_WEEK);
+    var dStat = wrongStats([date]);
+    var wStat = wrongStats(weekDates(ws));
+    var dTop = wrongTop(dStat, 5), wTop = wrongTop(wStat, 5);
+
+    document.getElementById("wrongTitle").textContent = isThisWeek
+      ? "오늘 · 이번 주 최다 오답"
+      : (tagOfWeek(ws) ? tagOfWeek(ws) + " 오답 집계" : mdShort(ws) + "~" + mdShort(we) + " 오답 집계");
+
+    document.getElementById("wsDayLabel").innerHTML =
+      (isToday ? "오늘 최다 오답" : "이 날 최다 오답") + ' TOP 5' +
+      '<span class="ws-meta">' + dayName(date) +
+      (dStat.records ? " · 기록 " + dStat.records + "명" : "") + "</span>";
+
+    document.getElementById("wsWeekLabel").innerHTML =
+      (tagOfWeek(ws) ? tagOfWeek(ws) : mdShort(ws) + "~" + mdShort(we)) + ' 최다 오답 TOP 5' +
+      '<span class="ws-meta">' + mdShort(ws) + "~" + mdShort(we) +
+      (wStat.records ? " · 기록 " + wStat.records + "건" : "") + "</span>";
+
+    document.getElementById("wsDayChips").innerHTML = wrongChipsHtml(dTop, "day");
+    document.getElementById("wsWeekChips").innerHTML = wrongChipsHtml(wTop, "week");
+
+    var btn = document.getElementById("copyWrong");
+    btn.disabled = (!dTop.length && !wTop.length);
+  }
+
+  /* 복사용 텍스트 — 블로그·공지·해설 준비에 바로 붙일 수 있는 일반 텍스트 */
+  function wrongSummaryText(){
+    var date = addDays(state.selWeek, state.selDay);
+    var ws = state.selWeek, we = addDays(ws, 6);
+    var isToday = (date === TODAY), isThisWeek = (ws === THIS_WEEK);
+    var dStat = wrongStats([date]);
+    var wStat = wrongStats(weekDates(ws));
+    var dTop = wrongTop(dStat, 5), wTop = wrongTop(wStat, 5);
+
+    var L = [];
+    L.push("경독사스파르타 · 시험 오답 정리");
+    L.push(dayName(date) + " 기준");
+    L.push("");
+    L.push("[" + (isToday ? "오늘" : dayName(date)) + " 최다 오답]");
+    L.push("(" + (dStat.records ? "기록 " + dStat.records + "명 · 오답 " + dStat.entries + "개" : "입력 없음") + ")");
+    if (dTop.length){
+      dTop.forEach(function(x, i){ L.push((i + 1) + ". " + x.num + "번 - " + x.count + "명"); });
+    } else {
+      L.push("- 입력된 틀린 번호가 없습니다.");
+    }
+    L.push("");
+    L.push("[" + (tagOfWeek(ws) ? tagOfWeek(ws) : mdShort(ws) + "~" + mdShort(we)) + " 최다 오답]");
+    L.push("(" + mdShort(ws) + "~" + mdShort(we) + " · " +
+      (wStat.records ? "기록 " + wStat.records + "건 · 오답 " + wStat.entries + "개" : "입력 없음") + ")");
+    if (wTop.length){
+      wTop.forEach(function(x, i){
+        L.push((i + 1) + ". " + x.num + "번 - " + x.count + "회" +
+          (x.students < x.count ? " (" + x.students + "명)" : ""));
+      });
+    } else {
+      L.push("- 입력된 틀린 번호가 없습니다.");
+    }
+    L.push("");
+    L.push("※ 한 학생이 같은 날 같은 번호를 여러 번 적어도 1회로 셉니다.");
+    return L.join("\n");
+  }
+
+  function copyWrongSummary(){
+    var body = document.getElementById("wrongBody");
+    if (body && body.classList.contains("hide")){
+      body.classList.remove("hide");
+      var tg = document.getElementById("wrongToggle");
+      if (tg){ tg.textContent = "접기 ▴"; tg.setAttribute("aria-expanded", "true"); }
+    }
+    var text = wrongSummaryText();
+    var done = function(){ toast("오답 요약을 복사했습니다. 블로그·공지에 붙여넣으세요."); };
+    var fallback = function(){
+      var tmp = document.createElement("textarea");
+      tmp.value = text;
+      tmp.setAttribute("readonly", "");
+      tmp.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      document.body.appendChild(tmp);
+      var ok = false;
+      try { tmp.select(); tmp.setSelectionRange(0, text.length); ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(tmp);
+      if (ok) done();
+      else toast("복사하지 못했습니다. 글자를 직접 선택해 주세요.", true);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
 
   /* ── 렌더: 주차 · 날짜 ─────────────────── */
   function weekTag(ws){
@@ -761,7 +996,7 @@
       for (var i = 0; i < 7; i++){
         total++;
         var r = recOf(addDays(state.selWeek, i), s.id);
-        if (r && (r.att || r.score !== "" || r.ex || r.study !== "" || r.note)) recorded++;
+        if (r && (r.att || r.score !== "" || r.wrong || r.ex || r.study !== "" || r.note)) recorded++;
       }
     });
     return { total: total, recorded: recorded };
@@ -774,7 +1009,7 @@
       var d = addDays(state.selWeek, i);
       var any = state.students.some(function(s){
         var r = recOf(d, s.id);
-        return r && (r.att || r.score !== "" || r.ex || r.study !== "" || r.note);
+        return r && (r.att || r.score !== "" || r.wrong || r.ex || r.study !== "" || r.note);
       });
       var b = document.createElement("button");
       b.type = "button";
@@ -804,6 +1039,7 @@
   }
 
   function renderStudents(){
+    renderWrong();
     var list = document.getElementById("stuList");
     list.innerHTML = "";
     if (!state.students.length){
@@ -859,6 +1095,31 @@
       row.appendChild(numField("순공시간", "h", "study", r.study, "0", "24", "0.5", s.id, date, card));
       card.appendChild(row);
 
+      /* 틀린 번호 (10시 시험) */
+      var fw = document.createElement("div");
+      fw.className = "field";
+      var wid = "wrong-" + s.id;
+      fw.innerHTML = '<label class="lbl" for="' + wid + '">틀린 번호 <span class="hint">10시 시험 · 쉼표로 구분</span></label>';
+      var winp = document.createElement("input");
+      winp.type = "text";
+      winp.id = wid;
+      winp.maxLength = 60;
+      winp.autocomplete = "off";
+      winp.placeholder = "예: 3, 12, 18";
+      winp.value = r.wrong ? String(r.wrong) : "";
+      winp.addEventListener("input", function(){
+        ensureRec(date, s.id).wrong = normWrong(winp.value);
+        save();
+        renderWrong();
+        refreshChip(card, s.id);
+      });
+      winp.addEventListener("blur", function(){
+        var nv = normWrong(winp.value);
+        if (nv !== winp.value) winp.value = nv;
+      });
+      fw.appendChild(winp);
+      card.appendChild(fw);
+
       /* 운동 */
       var f3 = document.createElement("div");
       f3.className = "field";
@@ -901,7 +1162,7 @@
       var d = addDays(state.selWeek, i);
       var any = state.students.some(function(s){
         var rr = recOf(d, s.id);
-        return rr && (rr.att || rr.score !== "" || rr.ex || rr.study !== "" || rr.note);
+        return rr && (rr.att || rr.score !== "" || rr.wrong || rr.ex || rr.study !== "" || rr.note);
       });
       btn.classList.toggle("has", any);
     });
@@ -1105,6 +1366,7 @@
         out[sid] = {
           att:   (r.att === "출석" || r.att === "지각" || r.att === "결석") ? r.att : "",
           score: cleanVal(r.score),
+          wrong: normWrong((typeof r.wrong === "string") ? r.wrong : ""),
           ex:    (r.ex === "개인운동" || r.ex === "체력반 수업" || r.ex === "미참여") ? r.ex : "",
           study: cleanVal(r.study),
           note:  (typeof r.note === "string") ? r.note.slice(0, 200) : ""
@@ -1541,6 +1803,19 @@
 
     document.getElementById("copyMsg").addEventListener("click", copyMessage);
     document.getElementById("msgText").addEventListener("input", function(){ autosize(this); });
+
+    var wToggle = document.getElementById("wrongToggle");
+    if (wToggle) wToggle.addEventListener("click", function(){
+      var body = document.getElementById("wrongBody");
+      var hidden = body.classList.toggle("hide");
+      this.textContent = hidden ? "펼치기 ▾" : "접기 ▴";
+      this.setAttribute("aria-expanded", hidden ? "false" : "true");
+    });
+    var wCopy = document.getElementById("copyWrong");
+    if (wCopy) wCopy.addEventListener("click", function(){
+      if (this.disabled){ toast("먼저 ① 탭에서 학생별 틀린 번호를 입력해 주세요."); return; }
+      copyWrongSummary();
+    });
 
     renderAll();
   }
