@@ -296,6 +296,7 @@
   .ws-chip.top b{color:#5A4203;}
   .ws-chip.top i{color:var(--gold); border-color:#EEDCB0;}
   .ws-none{font-size:11.5px; line-height:1.55; color:var(--mute);}
+  .ws-hint{font-size:11px; line-height:1.55; color:var(--mute); margin:8px 0 0;}
   .ws-copy{
     width:100%; margin-top:11px; padding:11px 12px; cursor:pointer;
     border:0; border-radius:11px; background:var(--navy); color:#fff;
@@ -446,6 +447,7 @@
             <span class="lbl" id="wsWeekLabel">이번 주 최다 오답 TOP 5</span>
             <div class="ws-chips" id="wsWeekChips"></div>
           </div>
+          <p class="ws-hint" id="wsHint" style="display:none;"></p>
           <button class="ws-copy" id="copyWrong" type="button">오답 요약 복사하기</button>
         </div>
       </div>
@@ -903,6 +905,26 @@
 
     var btn = document.getElementById("copyWrong");
     btn.disabled = (!dTop.length && !wTop.length);
+
+    /* 이전 버전에서 저장된 샘플 기록에는 오답 번호가 없음 */
+    var hint = document.getElementById("wsHint");
+    if (hint){
+      var anySaved = 0;
+      Object.keys(state.rec).forEach(function(d){
+        var day = state.rec[d];
+        if (!day) return;
+        Object.keys(day).forEach(function(sid){
+          if (parseWrong(day[sid] && day[sid].wrong).length) anySaved++;
+        });
+      });
+      if (state.sample && !anySaved){
+        hint.innerHTML = "지금 이 브라우저에 저장된 샘플 기록에는 오답 번호가 없습니다. 「학생 관리」의 「전체 초기화」를 누르면 오답 번호가 든 새 샘플로 다시 채워집니다.";
+        hint.style.display = "block";
+      } else {
+        hint.innerHTML = "";
+        hint.style.display = "none";
+      }
+    }
   }
 
   /* 복사용 텍스트 — 블로그·공지·해설 준비에 바로 붙일 수 있는 일반 텍스트 */
