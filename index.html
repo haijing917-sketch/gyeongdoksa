@@ -319,8 +319,8 @@
   table.tt th:last-child{border-radius:0 9px 0 0;}
   table.tt td{padding:8px 8px; border-bottom:1px solid #EDF1F6; vertical-align:top;}
   table.tt tr:last-child td{border-bottom:0;}
-  table.tt .b{font-weight:800; color:var(--navy); white-space:nowrap;}
-  table.tt .t{font-variant-numeric:tabular-nums; color:var(--blue); font-weight:700; white-space:nowrap;}
+  table.tt .b{font-weight:800; color:var(--navy); white-space:normal; word-break:keep-all; overflow-wrap:anywhere;}
+  table.tt .t{font-variant-numeric:tabular-nums; color:var(--blue); font-weight:700; white-space:normal; overflow-wrap:anywhere;}
   table.tt .c{color:#4A5A6C;}
   table.tt tr.hl td{background:var(--gold-soft);}
   table.tt tr.hl .t{color:var(--gold);}
@@ -332,6 +332,50 @@
   .hc{background:#F7F9FC; border:1px solid #E9EFF6; border-radius:11px; padding:9px 6px; text-align:center;}
   .hc span{display:block; font-size:10.5px; color:var(--mute); font-weight:700;}
   .hc b{font-size:12.5px; font-weight:800; color:var(--navy); letter-spacing:-.3px; white-space:nowrap;}
+
+  /* 하루 일과표 직접 수정 */
+  .tt-head{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+  .tt-head h2.sec{margin:0; flex:1 1 auto; min-width:0; flex-wrap:wrap; row-gap:2px;}
+  .tt-toggle{flex:0 0 auto; padding:7px 10px; font-size:11.5px; border-radius:9px; letter-spacing:-.2px;}
+  .tt-toggle.on{background:var(--navy); border-color:var(--navy); color:#fff;}
+  .tt-tip{
+    background:var(--gold-soft); border:1px solid #F0E1BC; color:#6E5205;
+    font-size:11.5px; line-height:1.55; padding:8px 10px; border-radius:10px; margin:0 0 9px;
+  }
+  .tt-rows{display:flex; flex-direction:column; gap:7px;}
+  .erow{
+    display:grid; grid-template-columns:94px minmax(0,1fr) 30px;
+    grid-template-areas:"lab time del" "desc desc desc";
+    gap:5px 6px; background:#F7F9FC; border:1px solid #E9EFF6; border-radius:11px; padding:8px;
+  }
+  .ein{
+    width:100%; min-width:0; font:inherit; font-size:16px; font-weight:600; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:9px; padding:7px 8px;
+    -webkit-appearance:none; appearance:none;
+  }
+  .ein:focus{outline:2px solid #C2D9EF; outline-offset:1px; border-color:var(--blue);}
+  .ein::placeholder{color:#A9B6C6; font-weight:500;}
+  .ein.lab{grid-area:lab; color:var(--navy); font-weight:800;}
+  .ein.time{grid-area:time; color:var(--blue); font-weight:700; font-variant-numeric:tabular-nums;}
+  .ein.desc{grid-area:desc; font-size:15px; font-weight:500;}
+  .tt-del{
+    grid-area:del; align-self:start; width:30px; height:30px; padding:0; cursor:pointer;
+    border:1px solid #EBCFCA; background:#fff; color:var(--bad);
+    border-radius:9px; font:inherit; font-size:16px; font-weight:700; line-height:1;
+  }
+  .tt-del:active{background:var(--bad-soft);}
+  .tt-tools{display:flex; flex-wrap:wrap; gap:7px; margin-top:9px;}
+  .tt-tools .ghost{flex:0 0 auto; font-size:12px;}
+  .ghost.warn{color:var(--bad); border-color:#E9CEC9;}
+  .tt-hours-lbl{margin-top:14px;}
+  .hrow{display:flex; align-items:center; gap:7px; margin-bottom:6px;}
+  .hrow .hc-name{flex:0 0 50px; font-size:12px; font-weight:700; color:var(--mute);}
+  .hrow .ein{max-width:280px;}
+  @media (min-width:680px){
+    .erow{grid-template-columns:94px 132px minmax(0,1fr) 30px; grid-template-areas:"lab time desc del"; align-items:center;}
+    .ein{font-size:14px;}
+    .ein.desc{font-size:14px;}
+  }
 
   /* ── toast / save state ───────────────── */
   .toast{
@@ -389,7 +433,7 @@
     </div>
     <div class="todayline">
       <b id="todayLabel">—</b>
-      <span class="pill"><i class="dot"></i>이 화면에만 저장 · 인터넷 없이 작동</span>
+      <span class="pill"><i class="dot"></i>기기 내 저장 · 외부 전송 없음</span>
     </div>
   </header>
 
@@ -481,10 +525,10 @@
               </button>
             </div>
             <input type="file" id="backupFile" class="hiddenfile" accept=".json,application/json" tabindex="-1" aria-hidden="true">
-            <div class="backup-note" id="backupInfo">학생 명단과 모든 날짜의 출결·시험 점수·틀린 번호·순공·운동·메모가 함께 저장됩니다.</div>
+            <div class="backup-note" id="backupInfo">학생 명단과 모든 날짜의 출결·시험 점수·틀린 번호·순공·운동·메모, 하루 일과표가 함께 저장됩니다.</div>
           </div>
 
-          <p class="note">기록은 이 브라우저(localStorage)에만 저장됩니다. 다른 기기로 옮길 때는 「백업 파일 저장」으로 받은 파일을 그 기기에서 「백업 불러오기」로 열면 그대로 복원됩니다.</p>
+          <p class="note">기록은 외부 서버로 전송되지 않고 이 기기의 브라우저 저장 공간에만 남습니다. 다른 기기로 옮길 때는 「백업 파일 저장」으로 받은 파일을 그 기기에서 「백업 불러오기」로 열면 그대로 복원됩니다.</p>
         </div>
       </details>
     </section>
@@ -526,54 +570,33 @@
     <!-- ③ 하루 일과표 -->
     <section class="tabpane" id="tab-timetable" role="tabpanel">
       <div class="card">
-        <h2 class="sec">하루 일과표 <span class="muted" style="font-weight:500;">월~일 동일 · 주 7일 개방</span></h2>
-        <table class="tt">
-          <thead>
-            <tr><th class="col1">교시</th><th class="col2">시간</th><th>내용</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="b">0교시<br><small class="muted">자율</small></td>
-              <td class="t">07:50까지</td>
-              <td class="c">0교시 출석 체크 · 자율 등원</td>
-            </tr>
-            <tr><td class="b">1교시</td><td class="t">08:00~09:40</td><td class="c">100분</td></tr>
-            <tr class="hl">
-              <td class="b">2교시</td>
-              <td class="t">10:00~10:50</td>
-              <td class="c"><b>매일 시험</b> · 점수 기록</td>
-            </tr>
-            <tr>
-              <td class="b"></td>
-              <td class="t">11:00~12:00</td>
-              <td class="c">운동 · 월·화·목·토 개인운동 / <b>수·금 체력반 수업</b></td>
-            </tr>
-            <tr class="meal"><td class="b">점심</td><td class="t">12:00~13:00</td><td class="c">식사</td></tr>
-            <tr><td class="b">3교시</td><td class="t">13:00~14:40</td><td class="c">100분</td></tr>
-            <tr><td class="b">4교시</td><td class="t">15:00~17:00</td><td class="c">120분</td></tr>
-            <tr class="meal"><td class="b">저녁</td><td class="t">17:00~18:00</td><td class="c">식사 · 일요일은 18:00 하원</td></tr>
-            <tr><td class="b">5교시</td><td class="t">18:00~19:40</td><td class="c">100분</td></tr>
-            <tr><td class="b">6교시</td><td class="t">20:00~21:40</td><td class="c">100분</td></tr>
-            <tr>
-              <td class="b">7교시<br><small class="muted">자율</small></td>
-              <td class="t">22:00~23:00</td>
-              <td class="c">60분 · 평일 23:00 마감 / 토 22:00 마감</td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="hours">
-          <div class="hc"><span>평일</span><b>07:50~23:00</b></div>
-          <div class="hc"><span>토요일</span><b>07:50~22:00</b></div>
-          <div class="hc"><span>일요일</span><b>07:50~18:00</b></div>
+        <div class="tt-head">
+          <h2 class="sec">하루 일과표 <span class="muted" style="font-weight:500;">월~일 동일 · 주 7일 개방</span></h2>
+          <button class="ghost tt-toggle" id="ttToggle" type="button" aria-pressed="false" aria-controls="ttEdit">일과표 수정</button>
         </div>
-        <p class="note">실물 「경독사 주간계획표」의 시간표를 그대로 옮겼습니다. 시험은 매일 10:00~10:50, 운동은 화면과 같이 월·화·목·토 개인운동 / 수·금 체력반 수업입니다.</p>
+
+        <div id="ttView"></div>
+
+        <div id="ttEdit" style="display:none;">
+          <p class="tt-tip">아래 칸을 눌러 바로 고칠 수 있습니다. 고친 내용은 자동으로 저장됩니다.</p>
+          <div class="tt-rows" id="ttRows"></div>
+          <div class="tt-tools">
+            <button class="ghost" id="ttAdd" type="button">＋ 줄 추가</button>
+            <button class="ghost warn" id="ttReset" type="button">기본 일과표로</button>
+          </div>
+          <span class="lbl tt-hours-lbl">운영 시간 <span class="hint">평일·토·일 시작과 마감</span></span>
+          <div class="tt-hours" id="ttHours"></div>
+        </div>
+
+        <p class="note" id="ttNote"></p>
       </div>
     </section>
   </main>
 
   <footer class="appfoot">
     경독사스파르타 학습 관리 · 심정식 원장님 1:1 밀착 관리용<br>
-    자료: 실물 「경독사 18기 주간계획표」 시간표 · 이 앱은 서버 없이 파일만으로 작동합니다.
+    자료: 실물 「경독사 18기 주간계획표」 시간표<br>
+    기록은 외부 서버로 전송되지 않고 이 기기의 브라우저에만 저장됩니다. 파일로 저장해 두면 인터넷 없이도 열 수 있습니다.
   </footer>
 </div>
 
@@ -727,7 +750,8 @@
       selDay: 0,
       reportSid: "s-kim",
       greet: "어머님",
-      sample: true
+      sample: true,
+      tt: null
     };
   }
 
@@ -744,6 +768,7 @@
     if (typeof s.selDay !== "number") s.selDay = 0;
     if (!s.greet) s.greet = "어머님";
     if (typeof s.sample !== "boolean") s.sample = false;
+    s.tt = (s.tt === undefined || s.tt === null) ? null : ttClean(s.tt);
     if (!s.students.some(function(x){ return x.id === s.reportSid; })){
       s.reportSid = s.students.length ? s.students[0].id : "";
     }
@@ -1307,7 +1332,8 @@
       selWeek: state.selWeek,
       selDay: state.selDay,
       greet: state.greet,
-      reportSid: state.reportSid
+      reportSid: state.reportSid,
+      tt: state.tt ? ttClean(state.tt) : null
     };
   }
 
@@ -1402,9 +1428,15 @@
       throw new Error("복원할 학생·기록이 들어 있지 않습니다.");
     }
 
+    var tt = null;
+    if (isPlainObject(src.tt)){
+      try { tt = ttClean(src.tt); } catch (e) { tt = null; }
+    }
+
     return {
       students: students,
       rec: rec,
+      tt: tt,
       sample: (typeof src.sample === "boolean") ? src.sample : false,
       greet: (src.greet === "어머님" || src.greet === "아버님" || src.greet === "보호자님") ? src.greet : null,
       reportSid: (typeof src.reportSid === "string") ? src.reportSid : null,
@@ -1421,6 +1453,8 @@
     state.rec = data.rec;
     state.sample = data.sample;
     if (data.greet) state.greet = data.greet;
+    /* 일과표는 백업에 들어 있을 때만 바꿉니다. 일과표가 없는 예전 백업은 지금 일과표를 그대로 둡니다. */
+    if (data.tt) state.tt = data.tt;
     if (data.selWeek) state.selWeek = mondayOf(data.selWeek);
     state.selDay = (data.selDay === null) ? Math.min(state.selDay, 6) : data.selDay;
 
@@ -1725,6 +1759,238 @@
     }
   }
 
+  /* ── 하루 일과표 ──────────────────────── */
+  var TT_LAB_MAX = 24, TT_TIME_MAX = 24, TT_DESC_MAX = 120;
+
+  function ttDefault(){
+    return {
+      rows: [
+        { id:"t0",  lab:"0교시 (자율)", time:"07:50까지",   desc:"0교시 출석 체크 · 자율 등원", kind:"" },
+        { id:"t1",  lab:"1교시",        time:"08:00~09:40", desc:"100분", kind:"" },
+        { id:"t2",  lab:"2교시",        time:"10:00~10:50", desc:"매일 시험 · 점수 기록", kind:"hl" },
+        { id:"t3",  lab:"",             time:"11:00~12:00", desc:"운동 · 월·화·목·토 개인운동 / 수·금 체력반 수업", kind:"" },
+        { id:"t4",  lab:"점심",         time:"12:00~13:00", desc:"식사", kind:"meal" },
+        { id:"t5",  lab:"3교시",        time:"13:00~14:40", desc:"100분", kind:"" },
+        { id:"t6",  lab:"4교시",        time:"15:00~17:00", desc:"120분", kind:"" },
+        { id:"t7",  lab:"저녁",         time:"17:00~18:00", desc:"식사 · 일요일은 18:00 하원", kind:"meal" },
+        { id:"t8",  lab:"5교시",        time:"18:00~19:40", desc:"100분", kind:"" },
+        { id:"t9",  lab:"6교시",        time:"20:00~21:40", desc:"100분", kind:"" },
+        { id:"t10", lab:"7교시 (자율)", time:"22:00~23:00", desc:"60분 · 평일 23:00 마감 / 토 22:00 마감", kind:"" }
+      ],
+      hours: [
+        { lab:"평일",   val:"07:50~23:00" },
+        { lab:"토요일", val:"07:50~22:00" },
+        { lab:"일요일", val:"07:50~18:00" }
+      ]
+    };
+  }
+
+  function ttStr(v, n){
+    if (typeof v !== "string" && typeof v !== "number") return "";
+    return String(v).replace(/[\r\n\t]+/g, " ").slice(0, n);
+  }
+
+  /* 저장·백업에서 온 일과표를 안전한 모양으로만 받아들입니다. 모양이 아니면 null */
+  function ttClean(src){
+    if (!isPlainObject(src) || !Array.isArray(src.rows)) return null;
+    var def = ttDefault(), rows = [], seen = {};
+    src.rows.slice(0, 80).forEach(function(r){
+      if (!isPlainObject(r)) return;
+      var id = (typeof r.id === "string" && r.id) ? r.id.slice(0, 14) : "";
+      if (!id || seen[id]) id = "t" + Math.random().toString(36).slice(2, 8);
+      seen[id] = true;
+      rows.push({
+        id: id,
+        lab: ttStr(r.lab, TT_LAB_MAX),
+        time: ttStr(r.time, TT_TIME_MAX),
+        desc: ttStr(r.desc, TT_DESC_MAX),
+        kind: (r.kind === "hl" || r.kind === "meal") ? r.kind : ""
+      });
+    });
+    var hours = [], hs = Array.isArray(src.hours) ? src.hours : [];
+    for (var i = 0; i < 3; i++){
+      var h = isPlainObject(hs[i]) ? hs[i] : null;
+      var hv = h ? ttStr(h.val, TT_TIME_MAX) : "";
+      var hl = h ? ttStr(h.lab, 10) : "";
+      hours.push({ lab: hl || def.hours[i].lab, val: hv || def.hours[i].val });
+    }
+    return { rows: rows, hours: hours };
+  }
+
+  function ttData(){ return state.tt ? state.tt : ttDefault(); }
+  function ttEnsure(){ if (!state.tt) state.tt = ttDefault(); return state.tt; }
+
+  function ttSig(d){
+    return JSON.stringify({
+      rows: d.rows.map(function(r){ return [r.lab, r.time, r.desc, r.kind]; }),
+      hours: d.hours.map(function(h){ return [h.lab, h.val]; })
+    });
+  }
+  function ttIsCustom(){ return !!state.tt && ttSig(state.tt) !== ttSig(ttDefault()); }
+
+  /* 「0교시 (자율)」처럼 괄호로 끝나면 괄호 안을 작은 글씨로 아래 줄에 보여 줍니다. */
+  function ttLabParts(lab){
+    var s = String(lab || "");
+    var m = s.match(/^(.*\S)\s*\(([^()]*)\)\s*$/);
+    if (m) return { main: m[1], sub: m[2] };
+    return { main: s, sub: "" };
+  }
+
+  function renderTtView(){
+    var box = document.getElementById("ttView");
+    if (!box) return;
+    var d = ttData(), html = "";
+    if (!d.rows.length){
+      html = '<div class="empty"><b>일과표 줄이 없습니다.</b>「일과표 수정」을 눌러 줄을 추가해 주세요.</div>';
+    } else {
+      html = '<table class="tt"><thead><tr><th class="col1">교시</th><th class="col2">시간</th><th>내용</th></tr></thead><tbody>';
+      d.rows.forEach(function(r){
+        var lp = ttLabParts(r.lab);
+        html += '<tr' + (r.kind === "hl" ? ' class="hl"' : (r.kind === "meal" ? ' class="meal"' : "")) + '>';
+        html += '<td class="b">' + esc(lp.main) + (lp.sub ? '<br><small class="muted">' + esc(lp.sub) + '</small>' : "") + '</td>';
+        html += '<td class="t">' + esc(r.time) + '</td>';
+        html += '<td class="c">' + esc(r.desc) + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '<div class="hours">';
+    d.hours.forEach(function(h){
+      html += '<div class="hc"><span>' + esc(h.lab) + '</span><b>' + esc(h.val) + '</b></div>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  function ttField(cls, val, max, ph, label){
+    var el = document.createElement("input");
+    el.type = "text";
+    el.className = "ein " + cls;
+    el.value = String(val || "");
+    el.maxLength = max;
+    el.placeholder = ph;
+    el.setAttribute("aria-label", label);
+    el.setAttribute("autocomplete", "off");
+    return el;
+  }
+
+  function renderTtEdit(){
+    var d = ttEnsure();
+    var box = document.getElementById("ttRows");
+    box.innerHTML = "";
+    if (!d.rows.length){
+      box.innerHTML = '<div class="empty" style="padding:14px 6px;">줄이 없습니다. 「＋ 줄 추가」를 눌러 만들어 주세요.</div>';
+    }
+    d.rows.forEach(function(r){
+      var row = document.createElement("div");
+      row.className = "erow";
+      row.setAttribute("data-id", r.id);
+
+      var lab = ttField("lab", r.lab, TT_LAB_MAX, "교시 (예: 5교시)", "교시 이름");
+      var time = ttField("time", r.time, TT_TIME_MAX, "시간 (예: 18:00~19:40)", "시간");
+      var desc = ttField("desc", r.desc, TT_DESC_MAX, "내용", "내용");
+
+      lab.addEventListener("input", function(){ r.lab = lab.value; save(); });
+      time.addEventListener("input", function(){ r.time = time.value; save(); });
+      desc.addEventListener("input", function(){ r.desc = desc.value; save(); });
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "tt-del";
+      del.textContent = "×";
+      del.setAttribute("aria-label", "이 줄 삭제");
+      del.addEventListener("click", function(){ ttDeleteRow(r.id); });
+
+      row.appendChild(lab);
+      row.appendChild(time);
+      row.appendChild(del);
+      row.appendChild(desc);
+      box.appendChild(row);
+    });
+
+    var hb = document.getElementById("ttHours");
+    hb.innerHTML = "";
+    d.hours.forEach(function(h){
+      var wrap = document.createElement("div");
+      wrap.className = "hrow";
+      var nm = document.createElement("span");
+      nm.className = "hc-name";
+      nm.textContent = h.lab;
+      var inp = ttField("time", h.val, TT_TIME_MAX, "예: 07:50~23:00", h.lab + " 운영 시간");
+      inp.addEventListener("input", function(){ h.val = inp.value; save(); });
+      wrap.appendChild(nm);
+      wrap.appendChild(inp);
+      hb.appendChild(wrap);
+    });
+  }
+
+  function renderTtNote(){
+    var el = document.getElementById("ttNote");
+    if (!el) return;
+    el.textContent = ttIsCustom()
+      ? "직접 고친 일과표입니다. 고친 내용은 이 기기의 브라우저에 자동 저장되며, 「기본 일과표로」를 누르면 처음 시간표로 돌아갑니다."
+      : "실물 「경독사 주간계획표」의 시간표를 그대로 옮겼습니다. 시험은 매일 10:00~10:50, 운동은 월·화·목·토 개인운동 / 수·금 체력반 수업입니다. 「일과표 수정」을 누르면 직접 고칠 수 있습니다.";
+  }
+
+  var ttEditing = false;
+  function setTtEdit(on){
+    ttEditing = !!on;
+    var btn = document.getElementById("ttToggle");
+    if (btn){
+      btn.textContent = ttEditing ? "수정 완료" : "일과표 수정";
+      btn.classList.toggle("on", ttEditing);
+      btn.setAttribute("aria-pressed", ttEditing ? "true" : "false");
+    }
+    document.getElementById("ttView").style.display = ttEditing ? "none" : "";
+    document.getElementById("ttEdit").style.display = ttEditing ? "" : "none";
+    if (ttEditing){
+      renderTtEdit();
+    } else {
+      renderTtView();
+      toast("일과표를 저장했습니다.");
+    }
+    renderTtNote();
+  }
+
+  function ttDeleteRow(id){
+    var d = ttData();
+    var i = -1;
+    d.rows.forEach(function(r, k){ if (r.id === id) i = k; });
+    if (i < 0) return;
+    var r = d.rows[i];
+    var name = String(r.lab || r.time || r.desc || "빈 줄");
+    if (name.length > 18) name = name.slice(0, 18) + "…";
+    if (!window.confirm("이 줄을 삭제할까요?\n\n" + name)) return;
+    ttEnsure().rows.splice(i, 1);
+    save(); renderTtEdit(); renderTtView(); renderTtNote();
+    toast("줄을 삭제했습니다. 「기본 일과표로」를 누르면 처음 시간표로 돌아갑니다.");
+  }
+
+  function ttAddRow(){
+    var d = ttEnsure();
+    var row = { id:"t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), lab:"", time:"", desc:"", kind:"" };
+    d.rows.push(row);
+    save(); renderTtEdit(); renderTtView(); renderTtNote();
+    var el = document.querySelector('#ttRows .erow[data-id="' + row.id + '"] .ein.lab');
+    if (el){
+      try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+      try { el.scrollIntoView({ block: "center" }); } catch (e) {}
+    }
+  }
+
+  function ttReset(){
+    if (!window.confirm("일과표를 처음 시간표로 되돌릴까요?\n\n직접 고친 내용은 사라집니다.")) return;
+    state.tt = null;
+    save(); renderTtEdit(); renderTtView(); renderTtNote();
+    toast("기본 일과표로 되돌렸습니다.");
+  }
+
+  function renderTimetable(){
+    renderTtView();
+    renderTtNote();
+    if (ttEditing) renderTtEdit();
+  }
+
   /* ── 전체 렌더 ────────────────────────── */
   function renderAll(){
     renderWeek();
@@ -1732,6 +1998,7 @@
     renderStudents();
     renderManage();
     renderReport();
+    renderTimetable();
     sampleNote();
   }
 
@@ -1838,6 +2105,13 @@
       if (this.disabled){ toast("먼저 ① 탭에서 학생별 틀린 번호를 입력해 주세요."); return; }
       copyWrongSummary();
     });
+
+    var ttBtn = document.getElementById("ttToggle");
+    if (ttBtn) ttBtn.addEventListener("click", function(){ setTtEdit(!ttEditing); });
+    var ttAdd = document.getElementById("ttAdd");
+    if (ttAdd) ttAdd.addEventListener("click", ttAddRow);
+    var ttRst = document.getElementById("ttReset");
+    if (ttRst) ttRst.addEventListener("click", ttReset);
 
     renderAll();
   }
