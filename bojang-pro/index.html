@@ -2619,8 +2619,8 @@ function hiraParsed(){
 function renderHira(){
   var d = D();
   var baseEl = $('#hiraBase');
-  if (baseEl){
-    if (!baseEl.value) baseEl.value = (d.hira && d.hira.base) || todayISO();
+  if (baseEl && document.activeElement !== baseEl){
+    baseEl.value = (d.hira && d.hira.base) || todayISO();
   }
   var tplEl = $('#hiraTpl');
   if (tplEl) tplEl.value = d.hiraTpl || 'standard';
