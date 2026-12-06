@@ -265,6 +265,30 @@ ul{margin:0;padding:0;list-style:none}
 @media (max-width:400px){
   .brand small{display:none}
 }
+/* ── print ── */
+@media print{
+  .site-head,.toast{display:none}
+  body{background:#fff;font-size:11pt}
+  .hero{padding:18pt 0 24pt}
+  .sec{padding:24pt 0}
+  .contact{background:#fff;color:#111;padding-top:24pt}
+  .contact h2,.contact .eyebrow,.contact .eyebrow::before,.contact .sec-sub{color:#111}
+  .contact .eyebrow::before{background:#8A6F38}
+  .contact-actions{display:none}
+  .contact-hint{display:none}
+  .contact-foot{border-top:1px solid #ccc;color:#444}
+  .info div{border-top:1px solid #ccc}
+  .info .lb{color:#555}
+  .info .vl,.info .vl b{color:#111}
+  .info a{color:#111;border-bottom:none}
+  .pack.recommend{background:#fff;border:1px solid #999}
+  .pack.recommend h3,.pack.recommend .meta,.pack.recommend ul li{color:#111}
+  .badge{background:#fff;border:1px solid #8A6F38;color:#111}
+  .pain-note{background:#F4F1EA;color:#111}
+  .pain-note strong,.pain-note .accent{color:#111}
+  .site-foot{background:#fff;color:#555}
+  .track,.case,.pack,.hero-figure{break-inside:avoid}
+}
 </style>
 <script type="application/ld+json">
 {
@@ -642,7 +666,7 @@ ul{margin:0;padding:0;list-style:none}
     toast.textContent = msg;
     toast.classList.add('on');
     clearTimeout(timer);
-    timer = setTimeout(function(){ toast.classList.remove('on'); }, 2200);
+    timer = setTimeout(function(){ toast.classList.remove('on'); }, 2800);
   }
   function legacyCopy(text){
     var t = document.createElement('textarea');
