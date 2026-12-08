@@ -133,7 +133,7 @@
     font-size:15px;line-height:1.6;color:#22322e;
     background:#f7faf8;border-left:3px solid var(--brand);
     padding:11px 12px;border-radius:0 10px 10px 0;
-    white-space:pre-wrap;word-break:break-word;
+    white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
   }
   .shift-grid{
     display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px;
@@ -144,7 +144,7 @@
     font-size:14px;
   }
   .shift-grid .k{flex:0 0 auto;min-width:58px;font-weight:700;color:var(--muted);font-size:12.5px}
-  .shift-grid .v{color:#25332f;word-break:break-word}
+  .shift-grid .v{color:#25332f;word-break:keep-all;overflow-wrap:anywhere;flex:1;min-width:0}
   .meta{font-size:11.5px;color:var(--muted);margin-top:9px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .meta .dot{width:3px;height:3px;border-radius:50%;background:#c4cec9}
 
@@ -183,7 +183,7 @@
   }
   .check-row.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
   .row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .row-title{font-size:14.5px;font-weight:600;color:#22322e;word-break:break-word;line-height:1.35}
+  .row-title{font-size:14.5px;font-weight:600;color:#22322e;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
   .check-row.done .row-title{color:#8b9993;text-decoration:line-through;text-decoration-thickness:1px}
   .row-sub{font-size:11.5px;color:var(--muted);letter-spacing:-.1px;min-height:0}
   .del{
