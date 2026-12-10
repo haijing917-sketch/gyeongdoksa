@@ -149,7 +149,12 @@ body[data-season="autumn"] .scene.a{opacity:1}
 .cal-line b{color:var(--accent-deep);font-weight:700;transition:color .6s}
 
 .weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
-.weekdays span{text-align:center;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em;padding:6px 0}
+.today-bar{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:11px;
+  background:var(--accent-soft);color:var(--accent-deep);font-size:12px;font-weight:600;text-align:left;
+  transition:background .5s,color .5s;letter-spacing:-.01em}
+.today-bar b{font-weight:800}
+.today-bar .tb-r{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
+.today-bar .tb-r i{font-style:normal;background:rgba(255,255,255,.8);border-radius:999px;padding:3px 9px;font-size:11px}.weekdays span{text-align:center;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em;padding:6px 0}
 .weekdays span.sun{color:var(--sun)}
 .weekdays span.sat{color:var(--sat)}
 
@@ -181,8 +186,7 @@ body[data-season="autumn"] .scene.a{opacity:1}
 .dot.rep{background:#fff;box-shadow:inset 0 0 0 1.6px var(--green)}
 @media(min-width:760px){.dot{width:6px;height:6px}}
 
-.cal-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
-.legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted);letter-spacing:-.01em}
+.cal-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}.legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted);letter-spacing:-.01em}
 .legend i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
 .legend .dot{width:6px;height:6px}
 .hint{margin-left:auto;font-size:11px;color:var(--muted);letter-spacing:-.01em}
@@ -509,6 +513,7 @@ body[data-season="autumn"] .scene.a{opacity:1}
           </div>
           <button class="nav-btn" id="next" type="button" aria-label="다음 달">›</button>
         </div>
+        <button class="today-bar" id="todayBar" type="button" hidden></button>
         <div class="weekdays" aria-hidden="true">
           <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
         </div>
@@ -736,6 +741,7 @@ body[data-season="autumn"] .scene.a{opacity:1}
     grid: $('#grid'), months: $('#months'), prev: $('#prev'), next: $('#next'),
     mNum: $('#mNum'), monthLine: $('#monthLine'), seasonName: $('#seasonName'),
     mlist: $('#mlist'), mCnt: $('#mCnt'), panel: $('#panel'), pdBody: $('#pdBody'),
+    todayBar: $('#todayBar'),
     sheetBd: $('#sheetBd'), form: $('#evForm'), modal: $('#modal'), toast: $('#toast'),
     fileIn: $('#fileIn')
   };
@@ -834,6 +840,16 @@ body[data-season="autumn"] .scene.a{opacity:1}
     renderGrid(animate);
     renderMonthList();
     renderPanel();
+    renderTodayBar();
+  }
+
+  function renderTodayBar(){
+    var t = todayIso();
+    if (!t){ el.todayBar.hidden = true; return; }
+    var p = parseIso(t), n = eventsFor(t).length;
+    el.todayBar.hidden = false;
+    el.todayBar.innerHTML = '<b>오늘</b> ' + (p.m + 1) + '월 ' + p.d + '일 ' + WD[dowOf(t)] + '요일' +
+      '<span class="tb-r">' + (n ? '일정 ' + n + '개 <i>보기</i>' : '일정 없음 <i>적기</i>') + '</span>';
   }
 
   function renderGrid(animate){
@@ -1021,6 +1037,12 @@ body[data-season="autumn"] .scene.a{opacity:1}
     setTimeout(function(){ if (!el.panel.classList.contains('open')) el.sheetBd.hidden = true; }, 320);
   }
   $('#pdClose').addEventListener('click', closePanel);
+  el.todayBar.addEventListener('click', function(){
+    var t = todayIso();
+    if (!t) return;
+    month = parseIso(t).m; selected = t;
+    closeForm(); render(true); openPanel();
+  });
   el.sheetBd.addEventListener('click', closePanel);
 
   document.addEventListener('keydown', function(e){
