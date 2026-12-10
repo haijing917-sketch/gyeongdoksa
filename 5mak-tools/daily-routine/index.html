@@ -687,11 +687,11 @@ input{font:inherit;color:inherit}
       renderList(); renderDonut(true); renderDailyFoot();
       if(view === 'month') renderMonth();
     };
-    if(hasHistory && ask !== false){
-      confirmBox('이 루틴을 지울까요?', '‘' + (r.name || '빈 루틴') + '’ 은(는) 지금까지의 체크 기록과 함께 사라집니다.', '지우기', doIt);
-    }else{
-      doIt();
-    }
+    if(ask === false){ doIt(); return; }
+    var body = hasHistory
+      ? '‘' + r.name + '’ 은(는) 지금까지의 체크 기록과 함께 사라집니다.'
+      : '‘' + r.name + '’ 을(를) 목록에서 지웁니다.';
+    confirmBox('이 루틴을 지울까요?', body, '지우기', doIt);
   }
   function askDelete(id){
     var r = state.routines.find(function(x){ return x.id === id; });
